@@ -63,4 +63,4 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_rfm_kmeans.ipyn
 
 Dự án bắt đầu từ Đồ án 1 của tác giả ở Đại học Bách khoa Hà Nội (K-means và iK-means trên dữ liệu RFM). Bản đầu trên GitHub, tháng 11/2026, do Claude (Anthropic) sắp xếp và viết lại từ mã đồ án. Bản này, tháng 12/2026, cũng do Claude thẩm định và viết theo yêu cầu của tác giả: mã trong `src/`, `sql/`, `tests/`, notebook và README. Số liệu được kiểm bằng cách chạy lại trên dữ liệu gốc, tính lại RFM bằng SQL rồi so từng khách, và 11 kiểm thử.
 
-[Bạn điền: phần bạn tự làm trong Đồ án 1, và những quyết định trong bản này bạn đã tự kiểm tra lại, kèm cách kiểm tra.]
+Phần của tác giả trong bản này là giám sát, kiểm tra, đánh giá kết quả và duyệt trước khi gộp vào nhánh chính. Tác giả không tự viết phần mã trong bản này.
