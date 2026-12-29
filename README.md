@@ -1,47 +1,66 @@
-# Phân khúc khách hàng bằng RFM + K-means / Adaptive iK-means
+# Phân khúc khách hàng RFM, kiểm chứng bằng 90 ngày mua sau đó
 
-Chia 4.275 khách hàng của một cửa hàng bán lẻ trực tuyến thành các nhóm hành vi để trả lời: nhóm nào mang lại doanh thu, nhóm nào cần kéo lại.
+Một cửa hàng quà tặng trực tuyến ở Anh muốn biết nên dồn công chăm sóc vào nhóm khách nào. Dự án chia 4.317 khách thành bốn nhóm theo hành vi mua, rồi kiểm tra xem các nhóm đó có báo trước được ai sẽ mua trong 90 ngày tiếp theo hay không.
 
-## 1. Vấn đề
-Cửa hàng không thể chăm sóc mọi khách như nhau. Cần các phân khúc dựa trên hành vi mua thật để ưu tiên ngân sách marketing.
+**Kết luận:** 715 khách Chủ lực (16,6%) tạo ra 64,7% doanh thu thuần, và khoảng chín trong mười người mua lại trong 90 ngày. Giữ họ đáng tiền hơn kéo khách cũ quay lại, tính trên mỗi khách được chăm sóc thì gấp khoảng bảy lần.
 
-## 2. Dữ liệu
-UCI Online Retail: 541.909 dòng giao dịch (12/2010–12/2011). Sau làm sạch còn 397.884 dòng, 4.338 khách; sau loại ngoại lai còn 4.275 khách. Cách tải: xem [`data/README.md`](data/README.md).
+## Kết quả
 
-## 3. Phương pháp
-- Làm sạch: bỏ dòng thiếu `CustomerID`, hóa đơn hủy (mã bắt đầu bằng "C"), dòng có `Quantity` hoặc `UnitPrice` ≤ 0.
-- RFM: R = số ngày đến ngày tham chiếu (ngày cuối + 1), F = số hóa đơn khác nhau, M = tổng tiền.
-- Loại ngoại lai F, M ở bách phân vị 99% (63 khách), rồi `ln(x+1)` và `StandardScaler`.
-- So sánh K-means cơ sở (K=4) với Adaptive iK-means (tự tìm K = 7, có cắt tỉa tiểu cụm).
+| Nhóm | Số khách | Lần mua cuối (trung vị) | Số hóa đơn (trung vị) | % doanh thu thuần | % mua lại trong 90 ngày, hai kỳ |
+|---|---|---|---|---|---|
+| Chủ lực | 715 | 9 ngày trước | 10 | 64,7 | 89 và 93 |
+| Mua thưa | 1.182 | 52 ngày trước | 4 | 23,6 | 61 và 67 |
+| Vừa mua, ít đơn | 878 | 20 ngày trước | 2 | 5,0 | 46 và 59 |
+| Lâu không mua | 1.542 | 186 ngày trước | 1 | 6,6 | 28 và 38 |
 
-## 4. Phát hiện chính
-Tất cả số liệu lấy từ notebook đã chạy.
+![Tỷ lệ mua lại của bốn nhóm trong hai kỳ 90 ngày](figures/kiem_chung_90_ngay.png)
 
-| Cụm | % khách | % doanh thu |
-|---|---|---|
-| Kim Cương + Vàng (VIP) | 21,1 | 61,4 |
-| 3 cụm cuối (mới/mua lẻ, sắp rời bỏ, đã mất) | 50,8 | 14,2 |
+Hai kỳ kiểm chứng là 13/06 tới 10/09/2011 và 11/09 tới 09/12/2011. Mỗi lần chỉ dùng dữ liệu trước kỳ đó để phân nhóm.
 
-- Kim Cương: R trung bình 8,4 ngày, F 13,6 đơn, M 5.552 £; chiếm 34,6% doanh thu với 8,6% khách.
-- K-means (K=4) có silhouette 0,3329; iK-means (K=7) có 0,2778. iK-means chia mịn hơn nhưng chỉ số tách cụm hình học thấp hơn, đây là đánh đổi.
-- K-means K=4 ổn định giữa các seed (ARI trung bình 0,997 qua 10 seed).
+## Đề xuất
 
-![Tỷ trọng](figures/ty_trong_doanh_thu.png)
+1. **Chủ lực:** phân người phụ trách riêng 44 khách đầu bảng, vì họ chiếm 29,9% doanh thu thuần. Liên hệ khi một khách vắng quá 59 ngày.
+2. **Vừa mua, ít đơn:** mời đơn thứ hai trong khoảng ngày 30 tới 60. Chỉ 39% khách mua lần đầu quay lại trong 90 ngày.
+3. **Mua thưa và Lâu không mua:** chỉ gửi ưu đãi kèm nhóm đối chứng. Gộp hai nhóm thì đo được mức tăng từ 5,4 điểm phần trăm, nhỏ hơn thế phải chạy lâu hơn.
 
-## 5. Hành động đề xuất
-- Hai cụm đầu: chăm sóc ưu tiên, ưu đãi mua sớm.
-- Cụm R lớn, F nhỏ: chiến dịch kéo khách quay lại.
-- Cụm mua lẻ gần đây: khuyến khích đơn thứ hai.
+## Cách làm
 
-## Hạn chế
-Dữ liệu một cửa hàng; RFM không dùng thông tin sản phẩm; số cụm phụ thuộc ngưỡng cắt tỉa (3% và 35%); tên cụm chỉ là nhãn gợi ý.
+- **Dữ liệu:** [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), 541.909 dòng, 01/12/2010 tới 09/12/2011, giấy phép CC BY 4.0.
+- **Doanh thu là số đã trừ hàng hủy.** Một khách đặt đơn 168.470 £ rồi hủy sau 12 phút. Không trừ thì người này đứng thứ tư về doanh thu.
+- **Không bỏ khách ngoại lai.** 63 khách trên bách phân vị 99% giữ 34% doanh thu gộp. Phép `ln(x + 1)` đủ để K-means không bị họ kéo lệch.
+- **K-means với K = 4,** chọn theo silhouette, độ ổn định khi lấy lại mẫu khách 50 lần, và nhu cầu tách khách vừa mua khỏi khách đã bỏ đi.
+- **Tính lại RFM bằng SQL** ([`sql/01_rfm.sql`](sql/01_rfm.sql)), khớp với pandas ở từng khách.
+- **So với iK-means,** thuật toán của Đồ án 1: ở cùng số cụm nó không hơn K-means++, và số cụm nó tìm ra phụ thuộc vào ngưỡng đặt tay.
 
-## Cách chạy
+Bản đầu của dự án có vài chỗ sai. Từng chỗ, bằng chứng và cách sửa nằm trong [`docs/THAM_DINH.md`](docs/THAM_DINH.md).
+
+## Điều chưa khẳng định được
+
+- Silhouette 0,33 là thấp. Bốn nhóm là cách chia một dải liên tục cho dễ dùng, không phải bốn loại khách tách biệt.
+- Để chọn người nhận ưu đãi, xếp theo tổng chi tiêu cũng tốt ngang phân cụm.
+- 16,5% tiền bán ra không có mã khách nên nằm ngoài phân tích. Nhiều khách của cửa hàng là đơn vị bán buôn.
+- Chưa có thử nghiệm nào chứng minh ưu đãi làm khách mua thêm.
+
+## Chạy lại
+
 ```bash
 pip install -r requirements.txt
-# đặt data/Online Retail.xlsx (xem data/README.md)
+# đặt tệp dữ liệu vào data/Online Retail.xlsx, xem data/README.md
+pytest -q
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_rfm_kmeans.ipynb
 ```
 
+| Đường dẫn | Nội dung |
+|---|---|
+| `notebooks/01_rfm_kmeans.ipynb` | Toàn bộ phân tích, đã chạy sẵn |
+| `src/rfm.py` | Các hàm làm sạch, tính RFM, phân cụm, kiểm chứng |
+| `sql/` | RFM và tỷ lệ có đơn thứ hai, chạy được trên PostgreSQL và DuckDB |
+| `tests/` | 11 kiểm thử, trong đó có đối chiếu SQL với pandas |
+| `outputs/phan_khuc_khach_hang.csv` | Nhóm của từng khách, mở được bằng Excel hoặc Power BI |
+| `docs/THAM_DINH.md` | Những chỗ đã sửa so với bản đầu |
+
 ## Về việc dùng AI
-Đồ án gốc là bài làm môn học của tác giả. Notebook này được sắp xếp lại và viết lại từ code đồ án với sự hỗ trợ của Claude (Anthropic); số liệu được chạy lại trên dữ liệu thật và đối chiếu với báo cáo.
+
+Dự án bắt đầu từ Đồ án 1 của tác giả ở Đại học Bách khoa Hà Nội (K-means và iK-means trên dữ liệu RFM). Bản đầu trên GitHub, tháng 11/2026, do Claude (Anthropic) sắp xếp và viết lại từ mã đồ án. Bản này, tháng 12/2026, cũng do Claude thẩm định và viết theo yêu cầu của tác giả: mã trong `src/`, `sql/`, `tests/`, notebook và README. Số liệu được kiểm bằng cách chạy lại trên dữ liệu gốc, tính lại RFM bằng SQL rồi so từng khách, và 11 kiểm thử.
+
+[Bạn điền: phần bạn tự làm trong Đồ án 1, và những quyết định trong bản này bạn đã tự kiểm tra lại, kèm cách kiểm tra.]
